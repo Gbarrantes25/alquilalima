@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mis publicaciones{% endblock %}
+
+{% block contenido %}
+<div class="contenedor panel-publicaciones">
+  <div class="panel-publicaciones__cabecera">
+    <div>
+      <h1>Mis publicaciones</h1>
+      <p class="texto-suave">Estado de tus anuncios, pagos y días restantes.</p>
+    </div>
+    <a class="btn btn--acento" href="{% url 'properties:crear' %}">Publicar nuevo inmueble</a>
+  </div>
+
+  {% if inmuebles %}
+    <div class="tabla-publicaciones">
+      {% for inmueble in inmuebles %}
+        <div class="fila-publicacion">
+          <a class="fila-publicacion__imagen" href="{% url 'properties:detalle' inmueble.pk %}">
+            {% with foto=inmueble.primera_foto %}
+              {% if foto %}
+                <img src="{{ foto.imagen.url }}" alt="Foto de {{ inmueble.titulo }}">
+              {% else %}
+                <span class="fila-publicacion__sin-foto">Sin foto</span>
+              {% endif %}
+            {% endwith %}
+          </a>
+
+          <div class="fila-publicacion__datos">
+            <a class="fila-publicacion__titulo" href="{% url 'properties:detalle' inmueble.pk %}">{{ inmueble.titulo }}</a>
+            <p class="fila-publicacion__meta">
+              {{ inmueble.distrito }} · {{ inmueble.get_tipo_inmueble_display }} · {{ inmueble.precio_mostrar }}
+            </p>
+            <p class="fila-publicacion__estado">
+              <span class="insignia-estado insignia-estado--{{ inmueble.estado }}">
+                {{ inmueble.get_estado_display }}
+              </span>
+              {% if inmueble.estado == 'activa' %}
+                {% if inmueble.dias_restantes is not None %}
+                  <span class="texto-suave">Quedan {{ inmueble.dias_restantes }} días</span>
+                {% endif %}
+              {% elif inmueble.estado == 'pendiente_verificacion' %}
+                <span class="texto-suave">Verificación en menos de 24 h</span>
+              {% elif inmueble.estado == 'rechazada' %}
+                <a class="enlace-flecha" href="{% url 'payments:historial' %}">Ver motivo</a>
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="fila-publicacion__acciones">
+            {% if inmueble.estado == 'borrador' %}
+              {% include 'properties/fragments/boton_pagar.html' %}
+              <a class="btn btn--fantasma btn--compacto" href="{% url 'properties:editar' inmueble.pk %}">Editar</a>
+              <form method="post" action="{% url 'properties:eliminar' inmueble.pk %}">
+                {% csrf_token %}
+                <button class="btn btn--peligro btn--compacto" type="submit">Eliminar</button>
+              </form>
+            {% elif inmueble.estado == 'pendiente_pago' %}
+              <a class="btn btn--primario btn--compacto" href="{% url 'payments:iniciar' inmueble.pk %}">Continuar pago</a>
+              <a class="btn btn--fantasma btn--compacto" href="{% url 'properties:editar' inmueble.pk %}">Editar</a>
+            {% elif inmueble.estado == 'pendiente_verificacion' %}
+              <a class="btn btn--fantasma btn--compacto" href="{% url 'properties:detalle' inmueble.pk %}">Ver</a>
+            {% elif inmueble.estado == 'activa' %}
+              <a class="btn btn--fantasma btn--compacto" href="{% url 'properties:detalle' inmueble.pk %}">Ver</a>
+              <a class="btn btn--fantasma btn--compacto" href="{% url 'properties:editar' inmueble.pk %}">Editar</a>
+            {% elif inmueble.estado == 'expirada' or inmueble.estado == 'rechazada' %}
+              {% include 'properties/fragments/boton_pagar.html' with texto_boton='Republicar' %}
+              <a class="btn btn--fantasma btn--compacto" href="{% url 'properties:editar' inmueble.pk %}">Editar</a>
+              <form method="post" action="{% url 'properties:eliminar' inmueble.pk %}">
+                {% csrf_token %}
+                <button class="btn btn--peligro btn--compacto" type="submit">Eliminar</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="vacio">
+      <p>Aún no tienes publicaciones. Crea tu primer anuncio: guardar es gratis.</p>
+      <a class="btn btn--primario" href="{% url 'properties:crear' %}">Publicar inmueble</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

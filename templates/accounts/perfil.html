@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi perfil{% endblock %}
+
+{% block contenido %}
+<div class="contenedor perfil">
+  <div class="perfil__cabecera">
+    <h1>Mi perfil</h1>
+    <p class="texto-suave">Datos que verán los interesados en tus publicaciones.</p>
+  </div>
+
+  <form class="panel perfil__formulario" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="auth__dos">
+      <label class="campo">
+        <span>Nombres</span>
+        {{ form.first_name }}
+      </label>
+      <label class="campo">
+        <span>Apellidos</span>
+        {{ form.last_name }}
+      </label>
+    </div>
+    <label class="campo">
+      <span>Correo electrónico</span>
+      {{ form.email }}
+      {% if form.email.errors %}<span class="campo__error">{{ form.email.errors.0 }}</span>{% endif %}
+    </label>
+    <label class="campo">
+      <span>Teléfono / WhatsApp</span>
+      {{ form.telefono }}
+      <small class="campo__ayuda">{{ form.telefono.help_text }}</small>
+      {% if form.telefono.errors %}<span class="campo__error">{{ form.telefono.errors.0 }}</span>{% endif %}
+    </label>
+    <label class="campo">
+      <span>DNI (opcional)</span>
+      {{ form.dni }}
+      {% if form.dni.errors %}<span class="campo__error">{{ form.dni.errors.0 }}</span>{% endif %}
+    </label>
+    <label class="campo">
+      <span>Foto de perfil</span>
+      {% if user.foto_perfil %}
+        <img class="perfil__foto-actual" src="{{ user.foto_perfil.url }}" alt="Foto actual">
+      {% endif %}
+      <input class="campo__archivo" type="file" name="foto_perfil" accept="image/*">
+    </label>
+    <button class="btn btn--primario" type="submit">Guardar cambios</button>
+  </form>
+
+  <div class="perfil__enlaces">
+    <a class="enlace-flecha" href="{% url 'properties:mis-publicaciones' %}">Mis publicaciones</a>
+    <a class="enlace-flecha" href="{% url 'payments:historial' %}">Historial de pagos</a>
+    <a class="enlace-flecha" href="{% url 'notifications:lista' %}">Notificaciones</a>
+  </div>
+</div>
+{% endblock %}

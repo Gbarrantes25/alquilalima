@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Alquila y vende sin intermediarios{% endblock %} · AlquilaLima</title>
+  <meta name="description" content="Plataforma de alquiler y venta de inmuebles en Lima, sin intermediarios: habitaciones, departamentos, casas y ventas directas entre personas.">
+  {% block css_extra %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@1.9.12/dist/htmx.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="marca" href="{% url 'core:home' %}">Alquila<span>Lima</span></a>
+    <nav class="navegacion">
+      <a class="navegacion__enlace" href="{% url 'properties:buscar' %}">Buscar</a>
+      {% if user.is_authenticated %}
+        <a class="navegacion__enlace" href="{% url 'properties:mis-publicaciones' %}">Mis publicaciones</a>
+        {% if user.es_admin %}
+          <a class="navegacion__enlace navegacion__enlace--destacado" href="{% url 'payments:panel' %}">Panel admin</a>
+        {% endif %}
+        <a class="campana" href="{% url 'notifications:lista' %}" title="Notificaciones">
+          Notificaciones
+          {% if notificaciones_no_leidas %}
+            <span class="campana__contador">{{ notificaciones_no_leidas }}</span>
+          {% endif %}
+        </a>
+        <div class="menu-usuario" x-data="{ abierto: false }">
+          <button class="menu-usuario__boton" @click="abierto = !abierto" type="button">
+            {{ user.get_short_name|default:user.username }} <span class="menu-usuario__flecha">&#9662;</span>
+          </button>
+          <div class="menu-usuario__lista" x-show="abierto" @click.outside="abierto = false" x-cloak>
+            <a href="{% url 'accounts:perfil' %}">Mi perfil</a>
+            <a href="{% url 'payments:historial' %}">Historial de pagos</a>
+            <a href="{% url 'notifications:lista' %}">Notificaciones</a>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit">Cerrar sesión</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <a class="navegacion__enlace" href="{% url 'accounts:login' %}">Iniciar sesión</a>
+        <a class="navegacion__enlace" href="{% url 'accounts:registro' %}">Crear cuenta</a>
+      {% endif %}
+      <a class="btn btn--acento btn--compacto" href="{% url 'properties:crear' %}">Publicar inmueble</a>
+    </nav>
+  </div>
+</header>
+
+{% if messages %}
+  <div class="contenedor">
+    {% for message in messages %}
+      <div class="aviso aviso--{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<main class="principal">
+  {% block contenido %}{% endblock %}
+</main>
+
+<footer class="pie">
+  <div class="contenedor pie__fila">
+    <div>
+      <strong class="marca marca--pie">AlquilaLima</strong>
+      <p class="pie__texto">Alquiler y venta directa de inmuebles en Lima Metropolitana. Sin intermediarios, sin comisiones ocultas.</p>
+    </div>
+    <div class="pie__columnas">
+      <div class="pie__col">
+        <h4>Plataforma</h4>
+        <a href="{% url 'properties:buscar' %}">Buscar inmuebles</a>
+        <a href="{% url 'properties:crear' %}">Publicar inmueble</a>
+        <a href="{% url 'accounts:registro' %}">Crear cuenta</a>
+      </div>
+      <div class="pie__col">
+        <h4>Publicar cuesta</h4>
+        <a href="{% url 'properties:crear' %}">Habitación / departamento: S/ 20</a>
+        <a href="{% url 'properties:crear' %}">Casa en alquiler: S/ 100</a>
+        <a href="{% url 'properties:crear' %}">Inmueble en venta: S/ 200</a>
+        <span class="pie__nota">15 días de publicación, pago por Yape.</span>
+      </div>
+    </div>
+  </div>
+  <div class="contenedor pie__legal">
+    <p>Proyecto de demostración. Verifica siempre los anuncios antes de realizar pagos.</p>
+  </div>
+</footer>
+
+{% block js_extra %}{% endblock %}
+</body>
+</html>

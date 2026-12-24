@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Historial de pagos{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+  <div class="panel__cabecera-simple">
+    <h1>Historial de pagos</h1>
+    <p class="texto-suave">Todos tus pagos Yape con su estado de verificación.</p>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Referencia</th><th>Inmueble</th><th>Monto</th>
+            <th>Estado</th><th>Creado</th><th>Voucher</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pago in page_obj.object_list %}
+            <tr>
+              <td><a href="{% url 'payments:detalle' pago.referencia %}" class="pago__referencia-codigo">{{ pago.referencia }}</a></td>
+              <td>{{ pago.inmueble.titulo|truncatechars:30 }}</td>
+              <td>S/ {{ pago.monto|floatformat:2 }}</td>
+              <td><span class="insignia-estado insignia-estado--{{ pago.estado }}">{{ pago.get_estado_display }}</span></td>
+              <td>{{ pago.creado_en|date:'d/m/Y' }}</td>
+              <td>
+                {% if pago.voucher %}
+                  <a href="{{ pago.voucher.url }}" target="_blank" rel="noopener">Ver</a>
+                {% else %}
+                  <span class="texto-suave">No enviado</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page_obj.has_previous or page_obj.has_next %}
+      <nav class="paginacion">
+        {% if page_obj.has_previous %}
+          <a class="paginacion__enlace" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span class="paginacion__info">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="paginacion__enlace" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="vacio vacio--compacto">
+      <p>Todavía no tienes pagos. Se crean al publicar un inmueble.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

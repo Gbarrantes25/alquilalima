@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Crear cuenta{% endblock %}
+
+{% block contenido %}
+<div class="contenedor auth">
+  <div class="panel auth__panel">
+    <h1>Crear cuenta</h1>
+    <p class="texto-suave">Publica inmuebles o contacta anunciantes: gratis.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <label class="campo">
+        <span>Nombre de usuario</span>
+        {{ form.username }}
+        {% if form.username.errors %}<span class="campo__error">{{ form.username.errors.0 }}</span>{% endif %}
+      </label>
+
+      <div class="auth__dos">
+        <label class="campo">
+          <span>Nombres</span>
+          {{ form.first_name }}
+        </label>
+        <label class="campo">
+          <span>Apellidos</span>
+          {{ form.last_name }}
+        </label>
+      </div>
+
+      <label class="campo">
+        <span>Correo electrónico</span>
+        {{ form.email }}
+        {% if form.email.errors %}<span class="campo__error">{{ form.email.errors.0 }}</span>{% endif %}
+      </label>
+
+      <label class="campo">
+        <span>Teléfono / WhatsApp</span>
+        {{ form.telefono }}
+        <small class="campo__ayuda">{{ form.telefono.help_text }}</small>
+        {% if form.telefono.errors %}<span class="campo__error">{{ form.telefono.errors.0 }}</span>{% endif %}
+      </label>
+
+      <fieldset class="campo campo--opciones">
+        <span>¿Cómo usarás la plataforma?</span>
+        {% for opcion in form.rol %}
+          <label class="opcion">{{ opcion.tag }} {{ opcion.choice_label }}</label>
+        {% endfor %}
+        {% if form.rol.errors %}<span class="campo__error">{{ form.rol.errors.0 }}</span>{% endif %}
+      </fieldset>
+
+      <label class="campo">
+        <span>Contraseña</span>
+        {{ form.password1 }}
+        <small class="campo__ayuda">Mínimo 8 caracteres, no solo números.</small>
+        {% if form.password1.errors %}<span class="campo__error">{{ form.password1.errors.0 }}</span>{% endif %}
+      </label>
+
+      <label class="campo">
+        <span>Confirmar contraseña</span>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<span class="campo__error">{{ form.password2.errors.0 }}</span>{% endif %}
+      </label>
+
+      <button class="btn btn--primario btn--bloque" type="submit">Crear mi cuenta</button>
+    </form>
+
+    <p class="auth__alternativa">
+      ¿Ya tienes cuenta? <a href="{% url 'accounts:login' %}">Inicia sesión</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

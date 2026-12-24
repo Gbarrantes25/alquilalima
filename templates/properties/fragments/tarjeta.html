@@ -1,0 +1,27 @@
+{% comment %}
+Tarjeta de un inmueble. Requiere la variable `inmueble` en el contexto.
+{% endcomment %}
+<a class="tarjeta" href="{% url 'properties:detalle' inmueble.pk %}">
+  <div class="tarjeta__imagen">
+    {% with foto=inmueble.primera_foto %}
+      {% if foto %}
+        <img src="{{ foto.imagen.url }}" alt="Foto de {{ inmueble.titulo }}" loading="lazy">
+      {% else %}
+        <div class="tarjeta__sin-foto">Sin foto</div>
+      {% endif %}
+    {% endwith %}
+    <span class="tarjeta__operacion tarjeta__operacion--{{ inmueble.tipo_operacion }}">
+      {{ inmueble.get_tipo_operacion_display }}
+    </span>
+  </div>
+  <div class="tarjeta__cuerpo">
+    <p class="tarjeta__precio">{{ inmueble.precio_mostrar }}</p>
+    <p class="tarjeta__titulo">{{ inmueble.titulo }}</p>
+    <p class="tarjeta__meta">{{ inmueble.distrito }} · {{ inmueble.get_tipo_inmueble_display }}</p>
+    <p class="tarjeta__datos">
+      <span>{{ inmueble.habitaciones }} hab.</span>
+      <span>{{ inmueble.banos }} baños</span>
+      {% if inmueble.area_m2 %}<span>{{ inmueble.area_m2 }} m²</span>{% endif %}
+    </p>
+  </div>
+</a>

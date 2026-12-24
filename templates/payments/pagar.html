@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Pago Yape {{ pago.referencia }}{% endblock %}
+
+{% block contenido %}
+<div class="contenedor pago">
+  {% if pago.estado == 'pendiente' %}
+    <div class="pago__grid">
+      <div class="panel pago__instrucciones">
+        <h1>Paga por Yape para activar tu publicación</h1>
+        <p class="texto-suave">
+          "{{ pago.inmueble.titulo }}" aparecerá 15 días en el mapa y la
+          búsqueda en cuanto verifiquemos tu pago.
+        </p>
+
+        <div class="pago__pasos">
+          <div class="pago__paso">
+            <span class="pago__paso-numero">1</span>
+            <div>
+              <strong>Abre tu app Yape</strong> y envía el monto exacto a este número:
+              <p class="pago__destino">
+                <span class="pago__destino-numero">{{ YAPE_NUMERO }}</span>
+                <span class="pago__destino-nombre">{{ YAPE_NOMBRE }}</span>
+              </p>
+            </div>
+          </div>
+          <div class="pago__paso">
+            <span class="pago__paso-numero">2</span>
+            <div>
+              <strong>En el mensaje o concepto del Yape</strong>, escribe tu referencia única:
+              <p class="pago__referencia" x-data="{ copiado: false }">
+                <span class="pago__referencia-codigo">{{ pago.referencia }}</span>
+                <button class="btn btn--fantasma btn--compacto" type="button"
+                        @click="copiado = true; navigator.clipboard.writeText('{{ pago.referencia }}'); setTimeout(() => copiado = false, 1500)">
+                  <span x-text="copiado ? 'Copiado' : 'Copiar'">Copiar</span>
+                </button>
+              </p>
+            </div>
+          </div>
+          <div class="pago__paso">
+            <span class="pago__paso-numero">3</span>
+            <div>
+              <strong>Monto exacto a yapear:</strong>
+              <p class="pago__monto">S/ {{ pago.monto|floatformat:2 }}</p>
+            </div>
+          </div>
+          <div class="pago__paso">
+            <span class="pago__paso-numero">4</span>
+            <div><strong>Toma un pantallazo</strong> de la operación realizada y súbela aquí abajo.</div>
+          </div>
+        </div>
+
+        <form class="pago__subida" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label class="campo">
+            <span>{{ form.voucher.label }}</span>
+            <input class="campo__archivo" type="file" name="voucher" accept="image/*" required>
+            {% if form.voucher.errors %}<span class="campo__error">{{ form.voucher.errors.0 }}</span>{% endif %}
+          </label>
+          {% if form.non_field_errors %}
+            <div class="aviso aviso--error">{{ form.non_field_errors.0 }}</div>
+          {% endif %}
+          <button class="btn btn--acento btn--bloque" type="submit">Subir comprobante y enviar a verificación</button>
+          <p class="texto-suave texto-centrado">Un administrador lo revisará en menos de 24 horas.</p>
+        </form>
+      </div>
+
+      <aside class="panel pago__resumen">
+        <h2>Resumen</h2>
+        <dl class="pago__detalle">
+          <div><dt>Inmueble</dt><dd>{{ pago.inmueble.titulo }}</dd></div>
+          <div><dt>Distrito</dt><dd>{{ pago.inmueble.distrito }}</dd></div>
+          <div><dt>Tarifa</dt><dd>S/ {{ pago.monto|floatformat:2 }}</dd></div>
+          <div><dt>Referencia</dt><dd class="pago__referencia-codigo">{{ pago.referencia }}</dd></div>
+          <div><dt>Vigencia al aprobarse</dt><dd>15 días</dd></div>
+          <div><dt>Estado</dt><dd>{{ pago.get_estado_display }}</dd></div>
+        </dl>
+        <div class="pago__qr-ejemplo">
+          <p class="texto-suave texto-centrado">El número Yape de la plataforma se configura con la variable de entorno <code>YAPE_NUMERO</code>.</p>
+        </div>
+      </aside>
+    </div>
+
+  {% elif pago.estado == 'enviado' %}
+    <div class="panel pago__estado">
+      <h1>Comprobante enviado</h1>
+      <p>Recibimos tu voucher <strong>{{ pago.referencia }}</strong> el
+        {{ pago.voucher_subido_en|date:'d/m/Y H:i' }}. Está en verificación;
+        te avisaremos por notificación (menos de 24 horas).</p>
+      {% if pago.voucher %}
+        <a href="{{ pago.voucher.url }}" target="_blank" rel="noopener">
+          <img class="pago__voucher-mini" src="{{ pago.voucher.url }}" alt="Voucher enviado">
+        </a>
+      {% endif %}
+    </div>
+
+  {% elif pago.estado == 'verificado' %}
+    <div class="panel pago__estado pago__estado--exito">
+      <h1>Pago verificado</h1>
+      <p>Tu pago <strong>{{ pago.referencia }}</strong> fue verificado el
+        {{ pago.verificado_en|date:'d/m/Y H:i' }} y la publicación quedó activa.</p>
+      <a class="btn btn--primario" href="{% url 'properties:detalle' pago.inmueble.pk %}">Ver mi publicación activa</a>
+    </div>
+
+  {% else %}
+    <div class="panel pago__estado pago__estado--error">
+      <h1>Pago rechazado</h1>
+      <p>Tu pago <strong>{{ pago.referencia }}</strong> no pasó la verificación.</p>
+      {% if pago.nota_verificacion %}
+        <div class="aviso aviso--warning">Motivo: {{ pago.nota_verificacion }}</div>
+      {% endif %}
+      {% if pago.voucher %}
+        <a href="{{ pago.voucher.url }}" target="_blank" rel="noopener">
+          <img class="pago__voucher-mini" src="{{ pago.voucher.url }}" alt="Voucher rechazado">
+        </a>
+      {% endif %}
+      <form method="post" action="{% url 'payments:iniciar' pago.inmueble.pk %}">
+        {% csrf_token %}
+        <button class="btn btn--acento" type="submit">Iniciar un nuevo pago</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

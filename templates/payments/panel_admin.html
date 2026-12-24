@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Panel de verificación de pagos{% endblock %}
+
+{% block contenido %}
+<div class="contenedor panel-admin">
+  <div class="panel-admin__cabecera">
+    <div>
+      <h1>Verificación de pagos Yape</h1>
+      <p class="texto-suave">
+        Compara el voucher con el monto y referencia esperados antes de aprobar.
+      </p>
+    </div>
+    <span class="insignia insignia--enviado">{{ pendientes|length }} por verificar</span>
+  </div>
+
+  {% if pendientes %}
+    <div class="panel-admin__lista">
+      {% for pago in pendientes %}
+        <div class="verificacion">
+          <div class="verificacion__voucher">
+            {% if pago.voucher %}
+              <a href="{{ pago.voucher.url }}" target="_blank" rel="noopener" title="Ampliar voucher">
+                <img src="{{ pago.voucher.url }}" alt="Voucher {{ pago.referencia }}">
+              </a>
+            {% else %}
+              <span class="verificacion__sin-voucher">Sin voucher</span>
+            {% endif %}
+            <p class="texto-suave texto-centrado">Enviado: {{ pago.voucher_subido_en|date:'d/m/Y H:i' }}</p>
+          </div>
+
+          <div class="verificacion__datos">
+            <h2>{{ pago.inmueble.titulo }}</h2>
+            <dl class="verificacion__detalle">
+              <div><dt>Arrendador</dt><dd>{{ pago.usuario }}</dd></div>
+              <div><dt>Distrito</dt><dd>{{ pago.inmueble.distrito }}</dd></div>
+              <div><dt>Referencia esperada</dt><dd class="pago__referencia-codigo">{{ pago.referencia }}</dd></div>
+              <div><dt>Monto esperado</dt><dd><strong>S/ {{ pago.monto|floatformat:2 }}</strong></dd></div>
+              <div><dt>Inmueble</dt><dd><a href="{% url 'properties:detalle' pago.inmueble.pk %}">Ver publicación</a></dd></div>
+            </dl>
+          </div>
+
+          <div class="verificacion__acciones">
+            <form method="post" action="{% url 'payments:procesar' pago.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="decision" value="aprobar">
+              <button class="btn btn--exito btn--bloque" type="submit">
+                Verificar y activar 15 días
+              </button>
+            </form>
+            <form method="post" action="{% url 'payments:procesar' pago.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="decision" value="rechazar">
+              <label class="campo">
+                <span>Motivo del rechazo</span>
+                <textarea name="nota" rows="2" required
+                          placeholder="Ej: el monto no coincide con la tarifa"></textarea>
+              </label>
+              <button class="btn btn--peligro btn--bloque" type="submit">Rechazar</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="vacio vacio--compacto">
+      <p>No hay comprobantes pendientes de verificación.</p>
+    </div>
+  {% endif %}
+
+  {% if recientes %}
+    <div class="panel">
+      <h2 class="panel__titulo">Últimas decisiones</h2>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Referencia</th><th>Usuario</th><th>Inmueble</th>
+              <th>Monto</th><th>Estado</th><th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pago in recientes %}
+              <tr>
+                <td class="pago__referencia-codigo">{{ pago.referencia }}</td>
+                <td>{{ pago.usuario }}</td>
+                <td>{{ pago.inmueble.titulo|truncatechars:30 }}</td>
+                <td>S/ {{ pago.monto|floatformat:2 }}</td>
+                <td><span class="insignia-estado insignia-estado--{{ pago.estado }}">{{ pago.get_estado_display }}</span></td>
+                <td>{{ pago.verificado_en|date:'d/m/Y H:i' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

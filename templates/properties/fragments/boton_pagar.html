@@ -1,0 +1,19 @@
+{% comment %}
+Botón que inicia el flujo de pago Yape para un inmueble.
+Variables: inmueble (obligatoria), texto_boton (opcional, default "Publicar").
+{% endcomment %}
+{% with texto=texto_boton|default:'Publicar' %}
+<form method="post" action="{% url 'payments:iniciar' inmueble.pk %}">
+  {% csrf_token %}
+  <button class="btn btn--acento btn--compacto" type="submit">
+    {{ texto }} ·
+    {% if inmueble.tipo_operacion == 'venta' %}
+      S/ 200
+    {% elif inmueble.tipo_inmueble == 'casa' %}
+      S/ 100
+    {% else %}
+      S/ 20
+    {% endif %}
+  </button>
+</form>
+{% endwith %}

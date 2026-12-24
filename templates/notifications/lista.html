@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Notificaciones{% endblock %}
+
+{% block contenido %}
+<div class="contenedor notificaciones">
+  <div class="notificaciones__cabecera">
+    <div>
+      <h1>Notificaciones</h1>
+      <p class="texto-suave">Avisos de pagos, verificaciones y expiraciones.</p>
+    </div>
+    {% if notificaciones_no_leidas %}
+      <form method="post" action="{% url 'notifications:marcar-todas' %}">
+        {% csrf_token %}
+        <button class="btn btn--fantasma btn--compacto" type="submit">Marcar todas como leídas</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="notificaciones__lista">
+      {% for notificacion in page_obj.object_list %}
+        <a class="notificacion {% if not notificacion.leida %}notificacion--nueva{% endif %}"
+           href="{% url 'notifications:marcar' notificacion.pk %}">
+          <div class="notificacion__cuerpo">
+            <p class="notificacion__titulo">{{ notificacion.titulo }}</p>
+            <p class="notificacion__mensaje">{{ notificacion.mensaje }}</p>
+            <p class="notificacion__fecha">{{ notificacion.creado_en|date:'d/m/Y H:i' }}</p>
+          </div>
+          {% if not notificacion.leida %}
+            <span class="notificacion__punto" title="Nueva"></span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+    {% if page_obj.has_previous or page_obj.has_next %}
+      <nav class="paginacion">
+        {% if page_obj.has_previous %}
+          <a class="paginacion__enlace" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span class="paginacion__info">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="paginacion__enlace" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="vacio vacio--compacto">
+      <p>No tienes notificaciones por ahora.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

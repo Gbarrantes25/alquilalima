@@ -1,0 +1,57 @@
+# Despliegue en Render (Blueprint) con base de datos en Neon.
+#
+# Render crea SOLO el servicio web (plan free); la base PostgreSQL vive
+# en neon.tech (gratis, sin tarjeta y SIN caducidad, a diferencia del
+# Postgres gratuito de Render que expira a los 30 dias).
+#
+# Pasos:
+#   1) En neon.tech crea un proyecto (p. ej. "alquilalima") y copia su
+#      "Connection string" DIRECTA (la que NO contiene "-pooler"),
+#      terminada en ?sslmode=require.
+#   2) Sube este repositorio a GitHub.
+#   3) En Render: New -> Blueprint y elige el repo.
+#   4) Cuando Render te pida DATABASE_URL, pega la cadena de Neon.
+#      (Tambien te pedira YAPE_NUMERO y YAPE_NOMBRE.)
+#   5) Apply: al arrancar, entrypoint.sh ejecuta las migraciones y
+#      carga los datos de demo automaticamente.
+#
+# Si prefieres el Postgres interno de Render (expira a los 30 dias),
+# crea la base en el dashboard de Render y pega su "Internal Connection
+# String" como DATABASE_URL en el paso 4: todo lo demas es igual.
+services:
+  - type: web
+    name: alquilalima
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input --clear
+    # El plan free de Render no tiene Shell, asi que migraciones y datos
+    # demo corren al arrancar (entrypoint.sh es idempotente).
+    startCommand: sh entrypoint.sh
+    healthCheckPath: /salud/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        # Ajusta al dominio real que Render te asigne.
+        value: https://alquilalima.onrender.com
+      # IMPORTANTE: no la dejes vacia (la app caeria a SQLite en un disco
+      # temporal). Pega aqui la cadena de Neon (o del Postgres de Render).
+      - key: DATABASE_URL
+        sync: false
+      - key: YAPE_NUMERO
+        sync: false
+      - key: YAPE_NOMBRE
+        sync: false
+      - key: CRON_TOKEN
+        generateValue: true
+      - key: DIAS_ACTIVOS
+        value: "15"
+      # Ponlo en False cuando ya no quieras datos de demostracion.
+      - key: SEED_DEMO
+        value: "True"

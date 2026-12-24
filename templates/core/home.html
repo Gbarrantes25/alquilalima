@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Alquiler y venta directa en Lima{% endblock %}
+
+{% block contenido %}
+<section class="portada">
+  <div class="contenedor portada__contenido">
+    <h1 class="portada__titulo">Alquila y vende <span>sin intermediarios</span></h1>
+    <p class="portada__subtitulo">
+      Habitaciones, departamentos, casas y ventas directas entre personas,
+      con la ubicación aproximada en mapa para proteger tu privacidad.
+      {{ total_activas }} publicaciones activas en {{ distritos_cubiertos }} distritos.
+    </p>
+    <form class="portada__busqueda" action="{% url 'properties:buscar' %}" method="get">
+      <input type="text" name="q" placeholder="Busca por distrito o descripción, ej: Miraflores, depa amoblado...">
+      <button class="btn btn--acento" type="submit">Buscar</button>
+    </form>
+  </div>
+</section>
+
+<section class="contenedor seccion">
+  <div class="seccion__cabecera">
+    <h2>Últimas publicaciones</h2>
+    <a class="enlace-flecha" href="{% url 'properties:buscar' %}">Ver todas en el mapa</a>
+  </div>
+  {% if ultimas %}
+    <div class="rejilla">
+      {% for inmueble in ultimas %}
+        {% include 'properties/fragments/tarjeta.html' %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="vacio">
+      <p>Todavía no hay publicaciones activas. Publica el primer inmueble.</p>
+      <a class="btn btn--primario" href="{% url 'properties:crear' %}">Publicar inmueble</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="seccion seccion--gris">
+  <div class="contenedor">
+    <h2 class="seccion__titulo-centrado">¿Cómo funciona?</h2>
+    <div class="pasos">
+      <div class="paso">
+        <span class="paso__numero">1</span>
+        <h3>Publica tu inmueble</h3>
+        <p>Crea tu anuncio con fotos, precio y ubicación en el mapa. Es gratis: queda como borrador hasta que decidas publicarlo.</p>
+      </div>
+      <div class="paso">
+        <span class="paso__numero">2</span>
+        <h3>Paga por Yape</h3>
+        <p>Recibes una referencia única (ej: PUB-8F3K9A). Yapea el monto y sube la captura de la operación.</p>
+      </div>
+      <div class="paso">
+        <span class="paso__numero">3</span>
+        <h3>Activo 15 días</h3>
+        <p>Tras la verificación (menos de 24 h), tu anuncio aparece en el mapa y la búsqueda durante 15 días.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contenedor seccion">
+  <h2 class="seccion__titulo-centrado">Tarifas únicas por publicación</h2>
+  <div class="tarifas">
+    <div class="tarifa">
+      <h3>Habitación o departamento en alquiler</h3>
+      <p class="tarifa__precio">S/ 20</p>
+      <p class="tarifa__detalle">15 días visible en mapa y búsqueda</p>
+    </div>
+    <div class="tarifa">
+      <h3>Casa en alquiler</h3>
+      <p class="tarifa__precio">S/ 100</p>
+      <p class="tarifa__detalle">15 días visible en mapa y búsqueda</p>
+    </div>
+    <div class="tarifa tarifa--destacada">
+      <h3>Inmueble en venta</h3>
+      <p class="tarifa__precio">S/ 200</p>
+      <p class="tarifa__detalle">15 días visible en mapa y búsqueda</p>
+    </div>
+  </div>
+  <p class="nota-centrada">Pago único por Yape. Sin comisiones sobre el alquiler ni sobre la venta.</p>
+</section>
+{% endblock %}

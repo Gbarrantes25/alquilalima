@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Iniciar sesión{% endblock %}
+
+{% block contenido %}
+<div class="contenedor auth">
+  <div class="panel auth__panel">
+    <h1>Iniciar sesión</h1>
+    <p class="texto-suave">Bienvenido de vuelta a AlquilaLima.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <label class="campo">
+        <span>Nombre de usuario</span>
+        {{ form.username }}
+      </label>
+      <label class="campo">
+        <span>Contraseña</span>
+        {{ form.password }}
+      </label>
+      <input type="hidden" name="next" value="{{ next|default:'' }}">
+      <button class="btn btn--primario btn--bloque" type="submit">Entrar</button>
+    </form>
+
+    <p class="auth__alternativa">
+      ¿No tienes cuenta? <a href="{% url 'accounts:registro' %}">Crear cuenta gratis</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

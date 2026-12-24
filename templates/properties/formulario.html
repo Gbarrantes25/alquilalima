@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}{% if es_edicion %}Editar inmueble{% else %}Publicar inmueble{% endif %}{% endblock %}
+
+{% block css_extra %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block contenido %}
+<div class="contenedor formulario-inmueble">
+  <div class="formulario-inmueble__cabecera">
+    <h1>{% if es_edicion %}Editar {{ inmueble.titulo }}{% else %}Publica tu inmueble{% endif %}</h1>
+    <p class="texto-suave">
+      Guardar es gratis (queda como borrador). Solo pagas por Yape cuando
+      decidas publicarlo por 15 días.
+    </p>
+  </div>
+
+  <form class="formulario-inmueble__cuerpo" method="post" enctype="multipart/form-data"
+        x-data="{ operacion: '{{ form.tipo_operacion.value|default:'alquiler' }}',
+                 tipo: '{{ form.tipo_inmueble.value|default:'departamento' }}' }">
+    {% csrf_token %}
+
+    <div class="panel panel--dos-columnas">
+      <div class="campo campo--ancho">
+        <span>{{ form.titulo.label }}</span>
+        {{ form.titulo }}
+        {% if form.titulo.errors %}<span class="campo__error">{{ form.titulo.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="campo">
+        <span>Operación</span>
+        <select name="tipo_operacion" x-model="operacion">
+          <option value="alquiler" {% if form.tipo_operacion.value == 'alquiler' %}selected{% endif %}>Alquiler</option>
+          <option value="venta" {% if form.tipo_operacion.value == 'venta' %}selected{% endif %}>Venta</option>
+        </select>
+        {% if form.tipo_operacion.errors %}<span class="campo__error">{{ form.tipo_operacion.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="campo">
+        <span>Tipo de inmueble</span>
+        <select name="tipo_inmueble" x-model="tipo">
+          <option value="habitacion" {% if form.tipo_inmueble.value == 'habitacion' %}selected{% endif %}>Habitación</option>
+          <option value="departamento" {% if form.tipo_inmueble.value == 'departamento' %}selected{% endif %}>Departamento</option>
+          <option value="casa" {% if form.tipo_inmueble.value == 'casa' %}selected{% endif %}>Casa</option>
+        </select>
+        {% if form.tipo_inmueble.errors %}<span class="campo__error">{{ form.tipo_inmueble.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="campo">
+        <span>{{ form.precio.label }} <small>— mensual si es alquiler, total si es venta</small></span>
+        {{ form.precio }}
+        {% if form.precio.errors %}<span class="campo__error">{{ form.precio.errors.0 }}</span>{% endif %}
+      </div>
+
+      <p class="nota-tarifa" x-show="true">
+        Costo de publicación por 15 días:
+        <strong x-text="operacion === 'venta' ? 'S/ 200'
+                        : (tipo === 'casa' ? 'S/ 100' : 'S/ 20')"></strong>
+      </p>
+
+      <div class="campo">
+        <span>Distrito</span>
+        {{ form.distrito }}
+        {% if form.distrito.errors %}<span class="campo__error">{{ form.distrito.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="campo campo--ancho">
+        <span>{{ form.direccion_referencia.label }}</span>
+        {{ form.direccion_referencia }}
+        <small class="campo__ayuda">Una referencia vaga; la dirección exacta la compartes por chat.</small>
+        {% if form.direccion_referencia.errors %}<span class="campo__error">{{ form.direccion_referencia.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="campo campo--ancho">
+        <span>{{ form.descripcion.label }}</span>
+        {{ form.descripcion }}
+        {% if form.descripcion.errors %}<span class="campo__error">{{ form.descripcion.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="campo">
+        <span>Habitaciones</span>
+        {{ form.habitaciones }}
+        {% if form.habitaciones.errors %}<span class="campo__error">{{ form.habitaciones.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="campo">
+        <span>Baños</span>
+        {{ form.banos }}
+        {% if form.banos.errors %}<span class="campo__error">{{ form.banos.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="campo">
+        <span>Área (m²)</span>
+        {{ form.area_m2 }}
+        {% if form.area_m2.errors %}<span class="campo__error">{{ form.area_m2.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="campo">
+        <span>Estacionamientos</span>
+        {{ form.estacionamientos }}
+      </div>
+      <div class="campo campo--casilla">
+        {{ form.acepta_mascotas }}
+        <span>{{ form.acepta_mascotas.label }}</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel__titulo">Ubicación en el mapa</h2>
+      <p class="texto-suave">
+        Haz clic (o arrastra el marcador) para marcar el inmueble. Los
+        interesados verán solo la zona aproximada.
+      </p>
+      <div id="mapa-editor" class="mapa mapa--editor"
+           data-lat="{{ form.latitud.value|default:'' }}"
+           data-lng="{{ form.longitud.value|default:'' }}"></div>
+      {{ form.latitud }}
+      {{ form.longitud }}
+      {% if form.latitud.errors or form.longitud.errors %}
+        <span class="campo__error">Ubica el inmueble en el mapa.</span>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2 class="panel__titulo">Fotos</h2>
+      <p class="texto-suave">Hasta 8 fotos de hasta 5 MB cada una. La primera será la portada.</p>
+      <input class="campo__archivo" type="file" name="fotos" accept="image/*" multiple>
+
+      {% if es_edicion and inmueble.fotos.all %}
+        <div class="rejilla rejilla--miniaturas">
+          {% for foto in inmueble.fotos.all %}
+            <label class="miniatura-editable">
+              <img src="{{ foto.imagen.url }}" alt="Foto {{ forloop.counter }}">
+              <span class="miniatura-editable__eliminar">
+                <input type="checkbox" name="fotos_eliminar" value="{{ foto.pk }}">
+                Quitar
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}
+        <div class="aviso aviso--error">{{ error }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="formulario-inmueble__acciones">
+      <button class="btn btn--primario" type="submit">
+        {% if es_edicion %}Guardar cambios{% else %}Guardar borrador{% endif %}
+      </button>
+      <a class="btn btn--fantasma" href="{% url 'properties:mis-publicaciones' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block js_extra %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // Selector de ubicación: clic o arrastre fijan lat/lng del formulario.
+  (function () {
+    const contenedor = document.getElementById('mapa-editor');
+    if (!contenedor) return;
+    const campoLat = document.getElementById('id_latitud');
+    const campoLng = document.getElementById('id_longitud');
+
+    const latInicial = parseFloat(contenedor.dataset.lat);
+    const lngInicial = parseFloat(contenedor.dataset.lng);
+    const tienePunto = !isNaN(latInicial) && !isNaN(lngInicial);
+
+    const mapa = L.map('mapa-editor', { scrollWheelZoom: false }).setView(
+      tienePunto ? [latInicial, lngInicial] : [-12.0464, -77.0428],
+      tienePunto ? 16 : 12
+    );
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap',
+    }).addTo(mapa);
+
+    let marcador = null;
+    function fijarPunto(lat, lng) {
+      if (marcador === null) {
+        marcador = L.marker([lat, lng], { draggable: true }).addTo(mapa);
+        marcador.on('dragend', function () {
+          const pos = marcador.getLatLng();
+          fijarPunto(pos.lat, pos.lng);
+        });
+      } else {
+        marcador.setLatLng([lat, lng]);
+      }
+      campoLat.value = lat.toFixed(6);
+      campoLng.value = lng.toFixed(6);
+    }
+    mapa.on('click', function (e) { fijarPunto(e.latlng.lat, e.latlng.lng); });
+    if (tienePunto) fijarPunto(latInicial, lngInicial);
+  })();
+</script>
+{% endblock %}

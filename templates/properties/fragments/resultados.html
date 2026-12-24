@@ -1,0 +1,38 @@
+{% comment %}
+Fragmento HTMX: lista de resultados + paginación.
+Se recarga al filtrar (form-filtros) sin recargar el mapa.
+{% endcomment %}
+<div class="resultados__cabecera">
+  <p class="resultados__contador">
+    {{ total_resultados }} inmueble{{ total_resultados|pluralize }} encontrado{{ total_resultados|pluralize }}
+  </p>
+</div>
+
+{% if page_obj.object_list %}
+  <div class="rejilla rejilla--resultados">
+    {% for inmueble in page_obj.object_list %}
+      {% include 'properties/fragments/tarjeta.html' %}
+    {% endfor %}
+  </div>
+  {% if page_obj.has_previous or page_obj.has_next %}
+    <nav class="paginacion">
+      {% if page_obj.has_previous %}
+        <a class="paginacion__enlace"
+           href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+           hx-get="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+           hx-target="#resultados">Anterior</a>
+      {% endif %}
+      <span class="paginacion__info">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="paginacion__enlace"
+           href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+           hx-get="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+           hx-target="#resultados">Siguiente</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="vacio vacio--compacto">
+    <p>No hay publicaciones con esos filtros. Prueba ampliar el precio o el distrito.</p>
+  </div>
+{% endif %}
