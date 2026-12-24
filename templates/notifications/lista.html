@@ -3,11 +3,11 @@
 {% block titulo %}Notificaciones{% endblock %}
 
 {% block contenido %}
-<div class="contenedor notificaciones">
-  <div class="notificaciones__cabecera">
+<div class="contenedor py-8">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h1>Notificaciones</h1>
-      <p class="texto-suave">Avisos de pagos, verificaciones y expiraciones.</p>
+      <h1 class="text-2xl font-bold text-primary-900">Notificaciones</h1>
+      <p class="texto-suave mt-1">Avisos de pagos, verificaciones y expiraciones.</p>
     </div>
     {% if notificaciones_no_leidas %}
       <form method="post" action="{% url 'notifications:marcar-todas' %}">
@@ -18,17 +18,18 @@
   </div>
 
   {% if page_obj.object_list %}
-    <div class="notificaciones__lista">
+    <div class="flex flex-col gap-3">
       {% for notificacion in page_obj.object_list %}
-        <a class="notificacion {% if not notificacion.leida %}notificacion--nueva{% endif %}"
+        <a class="flex items-center justify-between gap-4 rounded-xl border px-5 py-4 transition-shadow hover:shadow-md
+                  {% if not notificacion.leida %}border-primary-200 border-l-4 border-l-primary-600 bg-primary-50/60{% else %}border-slate-200 bg-white{% endif %}"
            href="{% url 'notifications:marcar' notificacion.pk %}">
-          <div class="notificacion__cuerpo">
-            <p class="notificacion__titulo">{{ notificacion.titulo }}</p>
-            <p class="notificacion__mensaje">{{ notificacion.mensaje }}</p>
-            <p class="notificacion__fecha">{{ notificacion.creado_en|date:'d/m/Y H:i' }}</p>
+          <div class="min-w-0">
+            <p class="font-bold text-primary-900">{{ notificacion.titulo }}</p>
+            <p class="mt-0.5 text-sm text-slate-600">{{ notificacion.mensaje }}</p>
+            <p class="mt-0.5 text-xs text-slate-400">{{ notificacion.creado_en|date:'d/m/Y H:i' }}</p>
           </div>
           {% if not notificacion.leida %}
-            <span class="notificacion__punto" title="Nueva"></span>
+            <span class="size-2.5 flex-shrink-0 rounded-full bg-accent-500" title="Nueva"></span>
           {% endif %}
         </a>
       {% endfor %}

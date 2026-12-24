@@ -10,12 +10,14 @@
 {% endblock %}
 
 {% block contenido %}
-<div class="contenedor busqueda">
-  <aside class="filtros" x-data="{ visible: true }">
-    <button class="filtros__movil" @click="visible = !visible" type="button">
+<div class="contenedor grid gap-6 py-8 lg:grid-cols-[290px_1fr]">
+  <aside class="self-start" x-data="{ visible: true }">
+    <button class="mb-3 w-full cursor-pointer rounded-xl border border-primary-200 bg-white px-4 py-2.5 text-left text-sm font-semibold text-primary-800 shadow-sm transition-colors hover:bg-primary-50 lg:hidden"
+            @click="visible = !visible" type="button">
       Filtros de búsqueda
     </button>
-    <form id="form-filtros" class="filtros__cuerpo" x-show="visible"
+    <form id="form-filtros" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+          x-show="visible"
           method="get" action="{% url 'properties:buscar' %}"
           hx-get="{% url 'properties:buscar' %}"
           hx-target="#resultados"
@@ -34,7 +36,7 @@
           {% endfor %}
         </select>
       </label>
-      <div class="filtros__dos">
+      <div class="grid grid-cols-2 gap-3">
         <label class="campo">
           <span>Operación</span>
           <select name="operacion">
@@ -53,7 +55,7 @@
           </select>
         </label>
       </div>
-      <div class="filtros__dos">
+      <div class="grid grid-cols-2 gap-3">
         <label class="campo">
           <span>Precio mín. (S/)</span>
           <input type="number" name="precio_min" min="0" value="{{ request.GET.precio_min|default:'' }}" placeholder="0">
@@ -63,8 +65,8 @@
           <input type="number" name="precio_max" min="0" value="{{ request.GET.precio_max|default:'' }}" placeholder="Sin límite">
         </label>
       </div>
-      <p class="filtros__nota">En alquileres el precio es mensual; en ventas, el total.</p>
-      <div class="filtros__dos">
+      <p class="-mt-1.5 mb-3 text-xs text-slate-500">En alquileres el precio es mensual; en ventas, el total.</p>
+      <div class="grid grid-cols-2 gap-3">
         <label class="campo">
           <span>Habitaciones</span>
           <select name="habitaciones_min">
@@ -85,16 +87,17 @@
           </select>
         </label>
       </div>
-      <div class="filtros__acciones">
+      <div class="flex items-center gap-3">
         <button class="btn btn--primario" type="submit">Aplicar filtros</button>
-        <a class="enlace-limpiar" href="{% url 'properties:buscar' %}">Limpiar</a>
+        <a class="text-sm font-semibold text-primary-600 hover:text-primary-700" href="{% url 'properties:buscar' %}">Limpiar</a>
       </div>
     </form>
   </aside>
 
-  <section class="zona-mapa">
-    <div id="mapa" class="mapa" data-geojson-url="{% url 'properties:geojson' %}"></div>
-    <div id="resultados" class="resultados">
+  <section class="min-w-0">
+    <div id="mapa" class="h-[420px] overflow-hidden rounded-2xl border border-slate-200 shadow-sm sm:h-[480px]"
+         data-geojson-url="{% url 'properties:geojson' %}"></div>
+    <div id="resultados" class="mt-5">
       {% include 'properties/fragments/resultados.html' %}
     </div>
   </section>

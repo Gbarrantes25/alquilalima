@@ -3,44 +3,62 @@
 {% block titulo %}Panel de verificación de pagos{% endblock %}
 
 {% block contenido %}
-<div class="contenedor panel-admin">
-  <div class="panel-admin__cabecera">
+<div class="contenedor py-8">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h1>Verificación de pagos Yape</h1>
-      <p class="texto-suave">
+      <h1 class="text-2xl font-bold text-primary-900">Verificación de pagos Yape</h1>
+      <p class="texto-suave mt-1">
         Compara el voucher con el monto y referencia esperados antes de aprobar.
       </p>
     </div>
-    <span class="insignia insignia--enviado">{{ pendientes|length }} por verificar</span>
+    <span class="insignia insignia--enviado px-3 py-1 text-sm">{{ pendientes|length }} por verificar</span>
   </div>
 
   {% if pendientes %}
-    <div class="panel-admin__lista">
+    <div class="flex flex-col gap-5">
       {% for pago in pendientes %}
-        <div class="verificacion">
-          <div class="verificacion__voucher">
+        <div class="grid gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-[260px_1fr_240px]">
+          <div>
             {% if pago.voucher %}
-              <a href="{{ pago.voucher.url }}" target="_blank" rel="noopener" title="Ampliar voucher">
-                <img src="{{ pago.voucher.url }}" alt="Voucher {{ pago.referencia }}">
+              <a class="block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition-opacity hover:opacity-90"
+                 href="{{ pago.voucher.url }}" target="_blank" rel="noopener" title="Ampliar voucher">
+                <img class="max-h-72 w-full rounded-xl object-contain" src="{{ pago.voucher.url }}" alt="Voucher {{ pago.referencia }}">
               </a>
             {% else %}
-              <span class="verificacion__sin-voucher">Sin voucher</span>
+              <span class="block rounded-xl border border-dashed border-slate-300 py-12 text-center text-sm text-slate-400">Sin voucher</span>
             {% endif %}
-            <p class="texto-suave texto-centrado">Enviado: {{ pago.voucher_subido_en|date:'d/m/Y H:i' }}</p>
+            <p class="texto-suave mt-2 text-center">Enviado: {{ pago.voucher_subido_en|date:'d/m/Y H:i' }}</p>
           </div>
 
-          <div class="verificacion__datos">
-            <h2>{{ pago.inmueble.titulo }}</h2>
-            <dl class="verificacion__detalle">
-              <div><dt>Arrendador</dt><dd>{{ pago.usuario }}</dd></div>
-              <div><dt>Distrito</dt><dd>{{ pago.inmueble.distrito }}</dd></div>
-              <div><dt>Referencia esperada</dt><dd class="pago__referencia-codigo">{{ pago.referencia }}</dd></div>
-              <div><dt>Monto esperado</dt><dd><strong>S/ {{ pago.monto|floatformat:2 }}</strong></dd></div>
-              <div><dt>Inmueble</dt><dd><a href="{% url 'properties:detalle' pago.inmueble.pk %}">Ver publicación</a></dd></div>
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-primary-900">{{ pago.inmueble.titulo }}</h2>
+            <dl class="mt-3">
+              <div class="flex justify-between gap-4 border-b border-slate-100 py-1.5">
+                <dt class="text-sm text-slate-500">Arrendador</dt>
+                <dd class="text-sm font-semibold text-right">{{ pago.usuario }}</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-slate-100 py-1.5">
+                <dt class="text-sm text-slate-500">Distrito</dt>
+                <dd class="text-sm font-semibold text-right">{{ pago.inmueble.distrito }}</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-slate-100 py-1.5">
+                <dt class="text-sm text-slate-500">Referencia esperada</dt>
+                <dd class="pago__referencia-codigo">{{ pago.referencia }}</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-slate-100 py-1.5">
+                <dt class="text-sm text-slate-500">Monto esperado</dt>
+                <dd class="text-sm font-bold text-right text-primary-700">S/ {{ pago.monto|floatformat:2 }}</dd>
+              </div>
+              <div class="flex justify-between gap-4 py-1.5">
+                <dt class="text-sm text-slate-500">Inmueble</dt>
+                <dd class="text-sm font-semibold text-right">
+                  <a class="text-primary-600 hover:text-primary-700" href="{% url 'properties:detalle' pago.inmueble.pk %}">Ver publicación</a>
+                </dd>
+              </div>
             </dl>
           </div>
 
-          <div class="verificacion__acciones">
+          <div class="flex flex-col gap-3">
             <form method="post" action="{% url 'payments:procesar' pago.pk %}">
               {% csrf_token %}
               <input type="hidden" name="decision" value="aprobar">
@@ -69,7 +87,7 @@
   {% endif %}
 
   {% if recientes %}
-    <div class="panel">
+    <div class="panel mt-8">
       <h2 class="panel__titulo">Últimas decisiones</h2>
       <div class="tabla">
         <table>

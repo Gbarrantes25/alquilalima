@@ -8,22 +8,24 @@
 {% endblock %}
 
 {% block contenido %}
-<div class="contenedor formulario-inmueble">
-  <div class="formulario-inmueble__cabecera">
-    <h1>{% if es_edicion %}Editar {{ inmueble.titulo }}{% else %}Publica tu inmueble{% endif %}</h1>
-    <p class="texto-suave">
+<div class="contenedor py-8">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-primary-900">
+      {% if es_edicion %}Editar {{ inmueble.titulo }}{% else %}Publica tu inmueble{% endif %}
+    </h1>
+    <p class="texto-suave mt-1">
       Guardar es gratis (queda como borrador). Solo pagas por Yape cuando
       decidas publicarlo por 15 días.
     </p>
   </div>
 
-  <form class="formulario-inmueble__cuerpo" method="post" enctype="multipart/form-data"
+  <form class="flex flex-col gap-6" method="post" enctype="multipart/form-data"
         x-data="{ operacion: '{{ form.tipo_operacion.value|default:'alquiler' }}',
                  tipo: '{{ form.tipo_inmueble.value|default:'departamento' }}' }">
     {% csrf_token %}
 
-    <div class="panel panel--dos-columnas">
-      <div class="campo campo--ancho">
+    <div class="panel grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+      <div class="campo sm:col-span-2">
         <span>{{ form.titulo.label }}</span>
         {{ form.titulo }}
         {% if form.titulo.errors %}<span class="campo__error">{{ form.titulo.errors.0 }}</span>{% endif %}
@@ -48,14 +50,14 @@
       </div>
 
       <div class="campo">
-        <span>{{ form.precio.label }} <small>— mensual si es alquiler, total si es venta</small></span>
+        <span>{{ form.precio.label }} <small class="font-normal text-slate-400">— mensual si es alquiler, total si es venta</small></span>
         {{ form.precio }}
         {% if form.precio.errors %}<span class="campo__error">{{ form.precio.errors.0 }}</span>{% endif %}
       </div>
 
-      <p class="nota-tarifa" x-show="true">
+      <p class="mb-3.5 self-center rounded-lg border border-accent-200 bg-accent-50 px-3.5 py-2.5 text-sm font-medium text-accent-700" x-show="true">
         Costo de publicación por 15 días:
-        <strong x-text="operacion === 'venta' ? 'S/ 200'
+        <strong class="font-extrabold" x-text="operacion === 'venta' ? 'S/ 200'
                         : (tipo === 'casa' ? 'S/ 100' : 'S/ 20')"></strong>
       </p>
 
@@ -64,14 +66,14 @@
         {{ form.distrito }}
         {% if form.distrito.errors %}<span class="campo__error">{{ form.distrito.errors.0 }}</span>{% endif %}
       </div>
-      <div class="campo campo--ancho">
+      <div class="campo sm:col-span-2">
         <span>{{ form.direccion_referencia.label }}</span>
         {{ form.direccion_referencia }}
         <small class="campo__ayuda">Una referencia vaga; la dirección exacta la compartes por chat.</small>
         {% if form.direccion_referencia.errors %}<span class="campo__error">{{ form.direccion_referencia.errors.0 }}</span>{% endif %}
       </div>
 
-      <div class="campo campo--ancho">
+      <div class="campo sm:col-span-2">
         <span>{{ form.descripcion.label }}</span>
         {{ form.descripcion }}
         {% if form.descripcion.errors %}<span class="campo__error">{{ form.descripcion.errors.0 }}</span>{% endif %}
@@ -104,32 +106,32 @@
 
     <div class="panel">
       <h2 class="panel__titulo">Ubicación en el mapa</h2>
-      <p class="texto-suave">
+      <p class="texto-suave mb-3">
         Haz clic (o arrastra el marcador) para marcar el inmueble. Los
         interesados verán solo la zona aproximada.
       </p>
-      <div id="mapa-editor" class="mapa mapa--editor"
+      <div id="mapa-editor" class="h-[380px] overflow-hidden rounded-xl border border-slate-200"
            data-lat="{{ form.latitud.value|default:'' }}"
            data-lng="{{ form.longitud.value|default:'' }}"></div>
       {{ form.latitud }}
       {{ form.longitud }}
       {% if form.latitud.errors or form.longitud.errors %}
-        <span class="campo__error">Ubica el inmueble en el mapa.</span>
+        <span class="campo__error mt-1.5">Ubica el inmueble en el mapa.</span>
       {% endif %}
     </div>
 
     <div class="panel">
       <h2 class="panel__titulo">Fotos</h2>
-      <p class="texto-suave">Hasta 8 fotos de hasta 5 MB cada una. La primera será la portada.</p>
+      <p class="texto-suave mb-2">Hasta 8 fotos de hasta 5 MB cada una. La primera será la portada.</p>
       <input class="campo__archivo" type="file" name="fotos" accept="image/*" multiple>
 
       {% if es_edicion and inmueble.fotos.all %}
-        <div class="rejilla rejilla--miniaturas">
+        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
           {% for foto in inmueble.fotos.all %}
-            <label class="miniatura-editable">
+            <label class="miniatura-editable cursor-pointer">
               <img src="{{ foto.imagen.url }}" alt="Foto {{ forloop.counter }}">
               <span class="miniatura-editable__eliminar">
-                <input type="checkbox" name="fotos_eliminar" value="{{ foto.pk }}">
+                <input class="size-3.5 accent-red-500" type="checkbox" name="fotos_eliminar" value="{{ foto.pk }}">
                 Quitar
               </span>
             </label>
@@ -144,7 +146,7 @@
       {% endfor %}
     {% endif %}
 
-    <div class="formulario-inmueble__acciones">
+    <div class="flex flex-wrap gap-3">
       <button class="btn btn--primario" type="submit">
         {% if es_edicion %}Guardar cambios{% else %}Guardar borrador{% endif %}
       </button>

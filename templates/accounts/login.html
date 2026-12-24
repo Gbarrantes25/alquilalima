@@ -3,29 +3,32 @@
 {% block titulo %}Iniciar sesión{% endblock %}
 
 {% block contenido %}
-<div class="contenedor auth">
-  <div class="panel auth__panel">
-    <h1>Iniciar sesión</h1>
-    <p class="texto-suave">Bienvenido de vuelta a AlquilaLima.</p>
+<div class="flex justify-center px-4 py-12 sm:py-16">
+  <div class="w-full max-w-md">
+    <div class="panel p-7 sm:p-8">
+      <h1 class="text-2xl font-bold text-primary-900">Iniciar sesión</h1>
+      <p class="texto-suave mt-1">Bienvenido de vuelta a AlquilaLima.</p>
 
-    <form method="post">
-      {% csrf_token %}
-      {{ form.non_field_errors }}
-      <label class="campo">
-        <span>Nombre de usuario</span>
-        {{ form.username }}
-      </label>
-      <label class="campo">
-        <span>Contraseña</span>
-        {{ form.password }}
-      </label>
-      <input type="hidden" name="next" value="{{ next|default:'' }}">
-      <button class="btn btn--primario btn--bloque" type="submit">Entrar</button>
-    </form>
+      <form class="mt-6" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <label class="campo">
+          <span>Nombre de usuario</span>
+          {{ form.username }}
+        </label>
+        <label class="campo">
+          <span>Contraseña</span>
+          {{ form.password }}
+        </label>
+        <input type="hidden" name="next" value="{{ next|default:'' }}">
+        <button class="btn btn--primario btn--bloque mt-1" type="submit">Entrar</button>
+      </form>
 
-    <p class="auth__alternativa">
-      ¿No tienes cuenta? <a href="{% url 'accounts:registro' %}">Crear cuenta gratis</a>
-    </p>
+      <p class="mt-6 text-center text-sm text-slate-500">
+        ¿No tienes cuenta?
+        <a class="font-semibold text-primary-600 hover:text-primary-700" href="{% url 'accounts:registro' %}">Crear cuenta gratis</a>
+      </p>
+    </div>
   </div>
 </div>
 {% endblock %}

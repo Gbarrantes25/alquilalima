@@ -15,7 +15,7 @@ Implementa la arquitectura descrita en el documento técnico
 | Backend        | Django 4.2 LTS (monolito modular, 5 apps)          |
 | Frontend       | HTML + HTMX (fragmentos) + Alpine.js (interacción) |
 | Mapa           | Leaflet + markercluster (baldosas ESRI, ver nota) |
-| Estilos        | CSS propio (paleta azul acero + ámbar)            |
+| Estilos        | Tailwind CSS v4 (compilado; sin Node en el servidor) |
 | Base de datos  | SQLite (local) / PostgreSQL (Render/Railway/Neon) |
 | Estáticos      | WhiteNoise (comprimidos, sin CDN)                 |
 | Multimedia     | Disco local u opcional Cloudflare R2 (S3)         |
@@ -45,7 +45,7 @@ alquileres-lima/
 ├── payments/          # Pago Yape: referencia única, voucher, verificación admin
 ├── notifications/     # avisos dentro de la plataforma (campana del menú)
 ├── templates/         # plantillas base + una carpeta por app
-├── static/css|js/     # main.css, mapa.js (Leaflet), app.js
+├── static/css|js/     # tailwind.css (compilado) + src/, mapa.js, app.js
 ├── manage.py
 ├── requirements.txt
 ├── render.yaml        # Blueprint de Render (web + PostgreSQL)
@@ -234,6 +234,29 @@ Los planes gratuitos borran el disco en cada despliegue. R2 tiene
 - CDN propia para HTMX/Alpine/Leaflet si quieres quitar la dependencia
   de jsdelivr (los archivos están servidos con SRI opcional).
 
+## Estilos: Tailwind CSS
+
+Las plantillas usan clases de **Tailwind CSS v4** con la paleta de la
+plataforma definida en `@theme` (azul acero `primary-*` y ámbar
+`accent-*`). Detalles:
+
+- `static/css/src/tailwind.css` es la **hoja fuente** (paleta, botones,
+  campos de formulario, insignias de estado y los estilos de los
+  marcadores/cluster del mapa).
+- `static/css/tailwind.css` es el CSS **ya compilado y minificado** que
+  se sirve en producción: por eso el despliegue en Render **no necesita
+  Node**. WhiteNoise lo comprime como a cualquier estático.
+- El preflight de Tailwind se desactiva para las imágenes de Leaflet
+  (`@layer base`) para no deformar baldosas ni iconos del mapa.
+
+Solo necesitas recompilar si cambias clases en las plantillas o en la
+hoja fuente (requiere Node 18+ una vez, no en el servidor):
+
+```bash
+npx @tailwindcss/cli -i static/css/src/tailwind.css \
+                     -o static/css/tailwind.css --minify
+```
+
 ## Comandos útiles
 
 ```bash
@@ -241,4 +264,5 @@ python manage.py seed_demo                  # datos de demostración
 python manage.py expirar_publicaciones      # expirar manualmente
 python manage.py createsuperuser            # crear administrador
 python manage.py dbshell                    # inspeccionar la base
+npx @tailwindcss/cli -i static/css/src/tailwind.css -o static/css/tailwind.css --minify
 ```

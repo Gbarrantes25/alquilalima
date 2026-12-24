@@ -1,0 +1,198 @@
+/* ============================================================
+   AlquilaLima · hoja fuente de estilos (Tailwind CSS v4)
+   ------------------------------------------------------------
+   Este archivo se compila a static/css/tailwind.css con:
+
+     npx @tailwindcss/cli -i static/css/src/tailwind.css \
+                         -o static/css/tailwind.css --minify
+
+   El CSS ya compilado vive en el repositorio, así que el
+   despliegue (Render) NO necesita Node: solo hay que volver a
+   compilar si cambias clases de este archivo o de las plantillas.
+   ============================================================ */
+@import "tailwindcss";
+
+/* Clases usadas en plantillas y en el JS del mapa (popup/marcadores). */
+@source "../../../templates/**/*.html";
+@source "../../js/*.js";
+
+/* ------------------------------------------------------------
+   Paleta de la plataforma: azul acero (primario) + ámbar (acento)
+   ------------------------------------------------------------ */
+@theme {
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system,
+               Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --color-primary-50: #f4f8fc;
+  --color-primary-100: #e7eef6;
+  --color-primary-200: #c3d6e8;
+  --color-primary-300: #9cbad4;
+  --color-primary-400: #5b87b0;
+  --color-primary-500: #38699b;
+  --color-primary-600: #2d5f8f;
+  --color-primary-700: #24507d;
+  --color-primary-800: #1e4166;
+  --color-primary-900: #1c3d5c;
+
+  --color-accent-50: #fdf8ef;
+  --color-accent-100: #fdf3dd;
+  --color-accent-200: #f6e3bd;
+  --color-accent-300: #f0ce94;
+  --color-accent-400: #eab763;
+  --color-accent-500: #e8a13c;
+  --color-accent-600: #c9861f;
+  --color-accent-700: #a96f14;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+
+  /* Alpine.js: evita el parpadeo de menús desplegables. */
+  [x-cloak] { display: none !important; }
+
+  /* El preflight de Tailwind limita el ancho de los <img>, lo que
+     deforma las baldosas y los iconos de Leaflet. Se desactiva solo
+     dentro del mapa. */
+  .leaflet-container img { max-width: none !important; }
+}
+
+@layer components {
+  /* ---------- Utilidades de layout compartidas ---------- */
+  .contenedor { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .texto-suave { @apply text-sm text-slate-500; }
+  .texto-centrado { @apply text-center; }
+  .prelinea { @apply whitespace-pre-line; }
+
+  .enlace-flecha { @apply text-sm font-semibold text-primary-600 hover:text-primary-700; }
+  .enlace-flecha::after { content: " \2192"; }
+
+  .panel { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm; }
+  .panel__titulo { @apply mb-2 text-lg font-bold text-slate-800; }
+
+  /* ---------- Botones (los usa también el popup del mapa) ---------- */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg
+           px-4 py-2.5 text-center text-sm font-semibold transition-colors
+           duration-150 select-none
+           focus-visible:outline-2 focus-visible:outline-offset-2
+           focus-visible:outline-primary-600;
+  }
+  a.btn:hover, button.btn:hover { text-decoration: none; }
+  .btn--primario { @apply bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800; }
+  .btn--acento { @apply bg-accent-500 text-primary-900 hover:bg-accent-600 hover:text-white; }
+  .btn--exito { @apply bg-emerald-600 text-white hover:bg-emerald-700; }
+  .btn--peligro { @apply bg-red-50 text-red-600 hover:bg-red-600 hover:text-white; }
+  .btn--fantasma { @apply border border-primary-200 bg-white text-primary-700 hover:bg-primary-50; }
+  .btn--compacto { @apply rounded-lg px-3 py-1.5 text-[0.85rem]; }
+  .btn--bloque { @apply w-full; }
+
+  /* ---------- Campos de formulario ---------- */
+  .campo { @apply mb-3.5 flex flex-col gap-1; }
+  .campo > span { @apply text-sm font-semibold text-slate-700; }
+  .campo input:not([type="checkbox"]):not([type="radio"]),
+  .campo select,
+  .campo textarea {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm
+           text-slate-700 shadow-sm placeholder:text-slate-400
+           focus:border-primary-500 focus:ring-2 focus:ring-primary-200 focus:outline-none;
+  }
+  .campo__ayuda { @apply text-xs text-slate-500; }
+  .campo__error { @apply text-xs font-semibold text-red-600; }
+  .campo__archivo {
+    @apply text-sm text-slate-600
+           file:mr-3 file:cursor-pointer file:rounded-md file:border-0
+           file:bg-primary-50 file:px-3 file:py-1.5 file:text-sm
+           file:font-semibold file:text-primary-700 hover:file:bg-primary-100;
+  }
+  .campo--casilla { @apply flex-row items-center gap-2; }
+  .campo--casilla input { @apply size-4 accent-primary-600; }
+  .campo--casilla > span { @apply text-sm font-semibold text-slate-700; }
+  .campo--opciones { @apply rounded-lg border border-slate-300 p-3; }
+  .opcion { @apply flex items-center gap-2 py-1 text-sm font-medium text-slate-700; }
+  .opcion input { @apply size-4 accent-primary-600; }
+
+  /* ---------- Insignias ---------- */
+  .insignia { @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-bold; }
+  .insignia--alquiler { @apply bg-primary-100 text-primary-700; }
+  .insignia--venta { @apply bg-accent-100 text-accent-700; }
+  .insignia--activa { @apply bg-emerald-50 text-emerald-700; }
+  .insignia--enviado { @apply bg-accent-100 text-accent-700; }
+
+  /* Estados de publicaciones y pagos (mis publicaciones, historial, panel). */
+  .insignia-estado { @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-bold; }
+  .insignia-estado--borrador { @apply bg-slate-100 text-slate-600; }
+  .insignia-estado--pendiente_pago { @apply bg-amber-50 text-amber-700; }
+  .insignia-estado--pendiente_verificacion { @apply bg-amber-50 text-amber-700; }
+  .insignia-estado--activa { @apply bg-emerald-50 text-emerald-700; }
+  .insignia-estado--expirada { @apply bg-slate-100 text-slate-500; }
+  .insignia-estado--rechazada { @apply bg-red-50 text-red-600; }
+  .insignia-estado--verificado { @apply bg-emerald-50 text-emerald-700; }
+  .insignia-estado--enviado { @apply bg-amber-50 text-amber-700; }
+  .insignia-estado--pendiente { @apply bg-slate-100 text-slate-600; }
+
+  /* ---------- Avisos (mensajes de Django) ---------- */
+  .aviso { @apply mb-3 rounded-lg border px-4 py-3 text-sm font-medium; }
+  .aviso--success { @apply border-emerald-200 bg-emerald-50 text-emerald-800; }
+  .aviso--error, .aviso--danger { @apply border-red-200 bg-red-50 text-red-700; }
+  .aviso--warning { @apply border-accent-200 bg-accent-100 text-accent-700; }
+  .aviso--info, .aviso--debug { @apply border-primary-200 bg-primary-50 text-primary-700; }
+
+  /* ---------- Mapa: marcadores de precio, clusters y popup ---------- */
+  .marcador-precio { @apply flex justify-center; }
+  .marcador {
+    @apply rounded-full border-[1.5px] border-primary-600 bg-white px-2.5 py-0.5
+           text-xs font-bold whitespace-nowrap text-primary-900
+           shadow-md shadow-primary-900/20;
+  }
+  .marcador--venta { @apply border-accent-600 text-accent-700; }
+  .cluster-alquilalima {
+    @apply flex flex-col items-center justify-center rounded-full border-[3px]
+           border-primary-200 bg-primary-600 text-center font-bold text-white;
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .cluster-alquilalima span { @apply text-[0.82rem] leading-none; }
+  .popup-tarjeta { font-family: var(--font-sans); min-width: 170px; }
+  .popup-tarjeta .popup-precio { @apply mb-0.5 text-base font-extrabold text-primary-700; }
+  .popup-tarjeta .popup-titulo { @apply mb-0.5 text-sm text-slate-700; }
+  .popup-tarjeta .popup-meta { @apply mb-1.5 text-xs text-slate-500; }
+
+  /* ---------- Estados vacíos ---------- */
+  .vacio {
+    @apply flex flex-col items-center gap-3 rounded-xl border-2 border-dashed
+           border-primary-200 bg-primary-50/60 px-6 py-10 text-center text-slate-500;
+  }
+  .vacio--compacto { @apply px-4 py-5; }
+
+  /* ---------- Tablas ---------- */
+  .tabla { @apply overflow-x-auto rounded-xl border border-slate-200 bg-white; }
+  .tabla table { @apply w-full border-collapse text-sm; }
+  .tabla th {
+    @apply border-b-2 border-primary-200 px-3.5 py-2.5 text-left text-xs font-bold
+           tracking-wider text-slate-600 uppercase;
+  }
+  .tabla td { @apply border-b border-slate-100 px-3.5 py-2.5; }
+  .tabla tbody tr:hover { @apply bg-primary-50/60; }
+
+  /* ---------- Paginación ---------- */
+  .paginacion { @apply mt-6 flex flex-wrap items-center justify-center gap-3; }
+  .paginacion__enlace {
+    @apply rounded-lg border border-primary-200 bg-white px-3.5 py-1.5 text-sm
+           font-semibold text-primary-700 hover:bg-primary-50;
+  }
+  .paginacion__info { @apply text-sm text-slate-500; }
+
+  /* ---------- Página de pago ---------- */
+  .pago__referencia-codigo {
+    @apply rounded-lg border-[1.5px] border-dashed border-primary-200 bg-primary-50
+           px-3 py-1.5 font-mono text-sm font-extrabold tracking-wider text-primary-700;
+  }
+
+  /* ---------- Editor de fotos (miniaturas del formulario) ---------- */
+  .miniatura-editable { @apply relative overflow-hidden rounded-lg border border-slate-200; }
+  .miniatura-editable img { @apply h-24 w-full object-cover; }
+  .miniatura-editable__eliminar {
+    @apply flex items-center justify-center gap-1.5 bg-slate-100 px-1 py-1
+           text-xs text-slate-600;
+  }
+}

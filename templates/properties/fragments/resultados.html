@@ -2,14 +2,14 @@
 Fragmento HTMX: lista de resultados + paginación.
 Se recarga al filtrar (form-filtros) sin recargar el mapa.
 {% endcomment %}
-<div class="resultados__cabecera">
-  <p class="resultados__contador">
+<div class="mt-1 flex items-baseline justify-between">
+  <p class="text-sm text-slate-500">
     {{ total_resultados }} inmueble{{ total_resultados|pluralize }} encontrado{{ total_resultados|pluralize }}
   </p>
 </div>
 
 {% if page_obj.object_list %}
-  <div class="rejilla rejilla--resultados">
+  <div class="mt-3 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
     {% for inmueble in page_obj.object_list %}
       {% include 'properties/fragments/tarjeta.html' %}
     {% endfor %}
@@ -32,7 +32,7 @@ Se recarga al filtrar (form-filtros) sin recargar el mapa.
     </nav>
   {% endif %}
 {% else %}
-  <div class="vacio vacio--compacto">
+  <div class="vacio vacio--compacto mt-3">
     <p>No hay publicaciones con esos filtros. Prueba ampliar el precio o el distrito.</p>
   </div>
 {% endif %}

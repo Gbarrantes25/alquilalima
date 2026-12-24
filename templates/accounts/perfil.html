@@ -3,15 +3,15 @@
 {% block titulo %}Mi perfil{% endblock %}
 
 {% block contenido %}
-<div class="contenedor perfil">
-  <div class="perfil__cabecera">
-    <h1>Mi perfil</h1>
-    <p class="texto-suave">Datos que verán los interesados en tus publicaciones.</p>
+<div class="contenedor max-w-2xl py-8">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-primary-900">Mi perfil</h1>
+    <p class="texto-suave mt-1">Datos que verán los interesados en tus publicaciones.</p>
   </div>
 
-  <form class="panel perfil__formulario" method="post" enctype="multipart/form-data">
+  <form class="panel" method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <div class="auth__dos">
+    <div class="grid grid-cols-2 gap-3">
       <label class="campo">
         <span>Nombres</span>
         {{ form.first_name }}
@@ -40,14 +40,14 @@
     <label class="campo">
       <span>Foto de perfil</span>
       {% if user.foto_perfil %}
-        <img class="perfil__foto-actual" src="{{ user.foto_perfil.url }}" alt="Foto actual">
+        <img class="mb-2 size-22 rounded-full border-2 border-primary-100 object-cover" src="{{ user.foto_perfil.url }}" alt="Foto actual">
       {% endif %}
       <input class="campo__archivo" type="file" name="foto_perfil" accept="image/*">
     </label>
     <button class="btn btn--primario" type="submit">Guardar cambios</button>
   </form>
 
-  <div class="perfil__enlaces">
+  <div class="mt-5 flex flex-col items-start gap-2">
     <a class="enlace-flecha" href="{% url 'properties:mis-publicaciones' %}">Mis publicaciones</a>
     <a class="enlace-flecha" href="{% url 'payments:historial' %}">Historial de pagos</a>
     <a class="enlace-flecha" href="{% url 'notifications:lista' %}">Notificaciones</a>

@@ -3,10 +3,10 @@
 {% block titulo %}Historial de pagos{% endblock %}
 
 {% block contenido %}
-<div class="contenedor">
-  <div class="panel__cabecera-simple">
-    <h1>Historial de pagos</h1>
-    <p class="texto-suave">Todos tus pagos Yape con su estado de verificación.</p>
+<div class="contenedor py-8">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-primary-900">Historial de pagos</h1>
+    <p class="texto-suave mt-1">Todos tus pagos Yape con su estado de verificación.</p>
   </div>
 
   {% if page_obj.object_list %}
@@ -28,7 +28,7 @@
               <td>{{ pago.creado_en|date:'d/m/Y' }}</td>
               <td>
                 {% if pago.voucher %}
-                  <a href="{{ pago.voucher.url }}" target="_blank" rel="noopener">Ver</a>
+                  <a class="font-semibold text-primary-600 hover:text-primary-700" href="{{ pago.voucher.url }}" target="_blank" rel="noopener">Ver</a>
                 {% else %}
                   <span class="texto-suave">No enviado</span>
                 {% endif %}

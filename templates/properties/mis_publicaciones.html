@@ -3,35 +3,40 @@
 {% block titulo %}Mis publicaciones{% endblock %}
 
 {% block contenido %}
-<div class="contenedor panel-publicaciones">
-  <div class="panel-publicaciones__cabecera">
+<div class="contenedor py-8">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h1>Mis publicaciones</h1>
-      <p class="texto-suave">Estado de tus anuncios, pagos y días restantes.</p>
+      <h1 class="text-2xl font-bold text-primary-900">Mis publicaciones</h1>
+      <p class="texto-suave mt-1">Estado de tus anuncios, pagos y días restantes.</p>
     </div>
-    <a class="btn btn--acento" href="{% url 'properties:crear' %}">Publicar nuevo inmueble</a>
+    <a class="btn btn--acento" href="{% url 'properties:crear' %}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+      </svg>
+      Publicar nuevo inmueble
+    </a>
   </div>
 
   {% if inmuebles %}
-    <div class="tabla-publicaciones">
+    <div class="flex flex-col gap-4">
       {% for inmueble in inmuebles %}
-        <div class="fila-publicacion">
-          <a class="fila-publicacion__imagen" href="{% url 'properties:detalle' inmueble.pk %}">
+        <div class="grid grid-cols-[90px_1fr] items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md sm:grid-cols-[130px_1fr] sm:gap-5 sm:p-4">
+          <a class="aspect-4/3 overflow-hidden rounded-xl bg-primary-100" href="{% url 'properties:detalle' inmueble.pk %}">
             {% with foto=inmueble.primera_foto %}
               {% if foto %}
-                <img src="{{ foto.imagen.url }}" alt="Foto de {{ inmueble.titulo }}">
+                <img class="size-full object-cover" src="{{ foto.imagen.url }}" alt="Foto de {{ inmueble.titulo }}">
               {% else %}
-                <span class="fila-publicacion__sin-foto">Sin foto</span>
+                <span class="flex size-full items-center justify-center text-xs font-semibold text-primary-500">Sin foto</span>
               {% endif %}
             {% endwith %}
           </a>
 
-          <div class="fila-publicacion__datos">
-            <a class="fila-publicacion__titulo" href="{% url 'properties:detalle' inmueble.pk %}">{{ inmueble.titulo }}</a>
-            <p class="fila-publicacion__meta">
+          <div class="min-w-0">
+            <a class="font-bold text-primary-900 transition-colors hover:text-primary-600" href="{% url 'properties:detalle' inmueble.pk %}">{{ inmueble.titulo }}</a>
+            <p class="mt-0.5 text-sm text-slate-500">
               {{ inmueble.distrito }} · {{ inmueble.get_tipo_inmueble_display }} · {{ inmueble.precio_mostrar }}
             </p>
-            <p class="fila-publicacion__estado">
+            <div class="mt-2 flex flex-wrap items-center gap-2.5">
               <span class="insignia-estado insignia-estado--{{ inmueble.estado }}">
                 {{ inmueble.get_estado_display }}
               </span>
@@ -44,10 +49,10 @@
               {% elif inmueble.estado == 'rechazada' %}
                 <a class="enlace-flecha" href="{% url 'payments:historial' %}">Ver motivo</a>
               {% endif %}
-            </p>
+            </div>
           </div>
 
-          <div class="fila-publicacion__acciones">
+          <div class="col-span-2 flex flex-row flex-wrap gap-2.5 sm:col-span-1 sm:flex-col sm:justify-self-end lg:min-w-40 lg:flex-col">
             {% if inmueble.estado == 'borrador' %}
               {% include 'properties/fragments/boton_pagar.html' %}
               <a class="btn btn--fantasma btn--compacto" href="{% url 'properties:editar' inmueble.pk %}">Editar</a>
