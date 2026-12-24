@@ -125,8 +125,8 @@
     const lng = parseFloat(contenedor.dataset.lng);
     const mapa = L.map('mapa-detalle', { scrollWheelZoom: false }).setView([lat, lng], 15);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap',
+      maxZoom: 20, subdomains: 'abcd',
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
     }).addTo(mapa);
     L.circle([lat, lng], {
       radius: 200, color: '#2d5f8f', weight: 2,

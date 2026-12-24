@@ -14,12 +14,21 @@ Implementa la arquitectura descrita en el documento técnico
 |----------------|---------------------------------------------------|
 | Backend        | Django 4.2 LTS (monolito modular, 5 apps)          |
 | Frontend       | HTML + HTMX (fragmentos) + Alpine.js (interacción) |
-| Mapa           | Leaflet + Leaflet.markercluster (OpenStreetMap)    |
+| Mapa           | Leaflet + markercluster (baldosas CARTO, ver nota) |
 | Estilos        | CSS propio (paleta azul acero + ámbar)            |
 | Base de datos  | SQLite (local) / PostgreSQL (Render/Railway/Neon) |
 | Estáticos      | WhiteNoise (comprimidos, sin CDN)                 |
 | Multimedia     | Disco local u opcional Cloudflare R2 (S3)         |
 | Servidor       | gunicorn                                          |
+
+> **Nota sobre el mapa**: las baldosas vienen de CARTO
+> (`basemaps.cartocdn.com`, gratuitas, sin API key y permitidas en
+> producción). NO uses `tile.openstreetmap.org` en un servicio público:
+> sus servidores voluntarios devuelven *403 Access blocked* a las IPs de
+> nubes como Render por su política de uso. Si algún día cambias de
+> proveedor, solo edita el URL de `L.tileLayer` en tres sitios:
+> `static/js/mapa.js`, `templates/properties/formulario.html` y
+> `templates/properties/detalle.html`.
 
 ## Estructura del proyecto
 
