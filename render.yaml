@@ -42,11 +42,11 @@ services:
         value: https://alquilalima.onrender.com
       # IMPORTANTE: no la dejes vacia (la app caeria a SQLite en un disco
       # temporal). Pega aqui la cadena de Neon (o del Postgres de Render).
-      - key: DATABASE_URL
+      - key: "postgresql://neondb_owner:npg_gWe2kDA9HRIl@ep-silent-leaf-bn73cl40.c-10.us-east-2.aws.neon.tech/neondb?sslmode=require"
         sync: false
-      - key: YAPE_NUMERO
+      - key: "969889559"
         sync: false
-      - key: YAPE_NOMBRE
+      - key: "Test123"
         sync: false
       - key: CRON_TOKEN
         generateValue: true
