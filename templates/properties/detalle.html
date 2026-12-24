@@ -124,7 +124,7 @@
     const lat = parseFloat(contenedor.dataset.lat);
     const lng = parseFloat(contenedor.dataset.lng);
     const mapa = L.map('mapa-detalle', { scrollWheelZoom: false }).setView([lat, lng], 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap',
     }).addTo(mapa);
