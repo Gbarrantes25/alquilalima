@@ -116,6 +116,7 @@
 
 {% block js_extra %}
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/mapa_base.js' %}"></script>
 <script>
   // Mapa de la ficha: círculo de radio ~200 m alrededor del punto público.
   (function () {
@@ -124,10 +125,8 @@
     const lat = parseFloat(contenedor.dataset.lat);
     const lng = parseFloat(contenedor.dataset.lng);
     const mapa = L.map('mapa-detalle', { scrollWheelZoom: false }).setView([lat, lng], 15);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 20, subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-    }).addTo(mapa);
+    {# Capa base compartida: ESRI sin llave, respaldo automático. #}
+    AlquilaLima.capaBase(mapa);
     L.circle([lat, lng], {
       radius: 200, color: '#2d5f8f', weight: 2,
       fillColor: '#2d5f8f', fillOpacity: 0.18,

@@ -14,15 +14,9 @@
 
   const mapa = L.map('mapa', { zoomControl: true }).setView([-12.0464, -77.0428], 11);
 
-  // Baldosas de CARTO: gratuitas, sin API key y permitidas en producción.
-  // NO usar tile.openstreetmap.org directamente: sus servidores
-  // voluntarios bloquean con 403 las IPs de nubes como Render
-  // (ver https://osm.wiki/Blocked).
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    maxZoom: 20,
-    subdomains: 'abcd',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  }).addTo(mapa);
+  // Capa base compartida (ESRI sin llave; ver static/js/mapa_base.js,
+  // que también trae respaldo automático y la opción de llave CARTO).
+  AlquilaLima.capaBase(mapa);
 
   const grupo = L.markerClusterGroup({
     // A partir del zoom 15 se muestran los pines individuales.

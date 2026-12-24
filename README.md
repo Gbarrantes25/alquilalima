@@ -14,21 +14,25 @@ Implementa la arquitectura descrita en el documento técnico
 |----------------|---------------------------------------------------|
 | Backend        | Django 4.2 LTS (monolito modular, 5 apps)          |
 | Frontend       | HTML + HTMX (fragmentos) + Alpine.js (interacción) |
-| Mapa           | Leaflet + markercluster (baldosas CARTO, ver nota) |
+| Mapa           | Leaflet + markercluster (baldosas ESRI, ver nota) |
 | Estilos        | CSS propio (paleta azul acero + ámbar)            |
 | Base de datos  | SQLite (local) / PostgreSQL (Render/Railway/Neon) |
 | Estáticos      | WhiteNoise (comprimidos, sin CDN)                 |
 | Multimedia     | Disco local u opcional Cloudflare R2 (S3)         |
 | Servidor       | gunicorn                                          |
 
-> **Nota sobre el mapa**: las baldosas vienen de CARTO
-> (`basemaps.cartocdn.com`, gratuitas, sin API key y permitidas en
-> producción). NO uses `tile.openstreetmap.org` en un servicio público:
-> sus servidores voluntarios devuelven *403 Access blocked* a las IPs de
-> nubes como Render por su política de uso. Si algún día cambias de
-> proveedor, solo edita el URL de `L.tileLayer` en tres sitios:
-> `static/js/mapa.js`, `templates/properties/formulario.html` y
-> `templates/properties/detalle.html`.
+> **Nota sobre el mapa**: la capa base por defecto son las baldosas
+> **ESRI** (ArcGIS Online): gratuitas, **sin registro ni API key**, y
+> servidas desde una CDN global. No las cambies por otras dos opciones
+> comunes que hoy fallan en producción: `tile.openstreetmap.org`
+> (devuelve *403 Access blocked* a muchas IPs) y las baldosas de CARTO
+> sin llave (desde 2026 llegan con la marca de agua *API KEY
+> REQUIRED*). Si prefieres el estilo callejero de CARTO, pide una
+> llave gratuita (sin cuenta, 5 millones de baldosas/mes) en
+> <https://carto.com/basemaps/apikey> y pégala en `CARTO_API_KEY` al
+> inicio de `static/js/mapa_base.js`. Todo el proveedor de mapas vive
+> en ese único archivo (trae respaldo satelital automático si falla
+> el principal).
 
 ## Estructura del proyecto
 

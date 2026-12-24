@@ -156,6 +156,7 @@
 
 {% block js_extra %}
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/mapa_base.js' %}"></script>
 <script>
   // Selector de ubicación: clic o arrastre fijan lat/lng del formulario.
   (function () {
@@ -172,11 +173,8 @@
       tienePunto ? [latInicial, lngInicial] : [-12.0464, -77.0428],
       tienePunto ? 16 : 12
     );
-    {# Baldosas CARTO (tile.openstreetmap.org bloquea las IPs de Render). #}
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 20, subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-    }).addTo(mapa);
+    {# Capa base compartida: ESRI sin llave, respaldo automático. #}
+    AlquilaLima.capaBase(mapa);
 
     let marcador = null;
     function fijarPunto(lat, lng) {
